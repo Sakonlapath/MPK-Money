@@ -333,6 +333,10 @@ export default function App() {
   };
 
   const handleAddUser = async (user: any, password?: string) => {
+    if (!password || password.length < 6) {
+      toast.error('กรุณาระบุรหัสผ่านอย่างน้อย 6 ตัวอักษร');
+      return;
+    }
     try {
       // Use Firebase REST API to create user - avoids ALL auth state issues
       const apiKey = firebaseConfig.apiKey;
@@ -343,7 +347,7 @@ export default function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             email: user.email,
-            password: password || 'password123',
+            password,
             returnSecureToken: false
           })
         }

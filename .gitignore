@@ -6,3 +6,21 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local accounts, credentials and generated files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.sqlitedb
+*.pem
+*.p12
+*.pfx
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+__pycache__/
+*.py[cod]
+.venv/

@@ -49,11 +49,23 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isSignedIn();
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && (request.auth.uid == userId || isAdmin() || isManager()) && isValidUser(incoming());
-      allow update: if isSignedIn() && (
-        isAdmin() || isManager() ||
-        (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'signatureURL', 'email']))
-      );
+      allow create: if isSignedIn() && isValidUser(incoming()) &&
+        incoming().uid == userId && !incoming().keys().hasAny(['password']) && (
+          isAdmin() ||
+          (isManager() && incoming().role == 'USER') ||
+          (request.auth.uid == userId && incoming().role == 'USER' &&
+           incoming().email == request.auth.token.email &&
+           incoming().get('authEmail', request.auth.token.email) == request.auth.token.email &&
+           !incoming().keys().hasAny(['projectAuth']))
+        );
+      allow update: if isSignedIn() && isValidUser(incoming()) &&
+        !incoming().diff(existing()).affectedKeys().hasAny(['uid', 'password']) && (
+          isAdmin() ||
+          (isManager() && existing().role == 'USER' && incoming().role == 'USER' &&
+           !incoming().diff(existing()).affectedKeys().hasAny(['projectAuth', 'authEmail'])) ||
+          (request.auth.uid == userId && incoming().diff(existing()).affectedKeys()
+            .hasOnly(['displayName', 'photoURL', 'signatureURL', 'phoneNumber']))
+        );
       allow delete: if isAdmin();
     }
 
